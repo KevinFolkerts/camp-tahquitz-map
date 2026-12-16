@@ -225,8 +225,8 @@ export function makeTour(ui) {
     picks.hidden = !fork; picks.replaceChildren(); end.hidden = id !== 'end'; end.replaceChildren(); $('tour-foot').classList.toggle('fork', fork);
     $('tour-next').hidden = fork || id === 'end';
     if (fork) for (const opt of next) {
-      const b = mk('button'), im = mk('img'); im.src = still(opt); im.alt = ''; im.loading = 'lazy'; im.onerror = () => im.remove();
-      b.append(im, mk('span', null, LABEL[opt])); b.addEventListener('click', () => { tour.picks[PICKS.findIndex((p) => p.includes(opt))] = opt; goTo(tour.at + 1); });
+      const b = mk('button');
+      b.append(mk('span', null, LABEL[opt])); b.addEventListener('click', () => { tour.picks[PICKS.findIndex((p) => p.includes(opt))] = opt; goTo(tour.at + 1); });
       picks.append(b);
     }
     if (id === 'end') {
@@ -237,10 +237,10 @@ export function makeTour(ui) {
       const done = mk('button', 'more', 'Back to the map'); done.addEventListener('click', stop_); end.append(done);
     }
     if (tour.mode === '2d') {
-      const box = $('tour-stillbox'); box.hidden = id === 'end'; if (id !== 'end') { $('tour-still').src = still(id); $('tour-still').alt = stop.title; }
+      $('tour-stillbox').hidden = true;
       const p = id !== 'end' && placeOf(id);
       // the place sits in the strip of map left between the picture and the words
-      if (p) { ui.view2d.flyTo(p.x, p.z - 0.16 * innerHeight * 1.0, 1.0, 900); ui.view2d.here([p.x, p.z]); } else { ui.view2d.here(null); ui.view2d.home(); }
+      if (p) { ui.view2d.flyTo(p.x, p.z + 0.08 * innerHeight, 1.0, 900); ui.view2d.here([p.x, p.z]); } else { ui.view2d.here(null); ui.view2d.home(); }
     }
   }
   function goTo(i, instant) {
