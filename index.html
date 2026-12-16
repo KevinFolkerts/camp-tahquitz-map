@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camp Tahquitz Interactive Map</title>
+<meta name="description" content="The interactive map of Camp Tahquitz: every campsite, program area, building, and trail. Tap a place for what it is, what it offers, and how to book it.">
+<link rel="stylesheet" href="style.css?v=202612151215">
+<link rel="preload" as="image" href="img/flat/base.webp?v=202612151215">
+</head>
+<body class="no-3d">
+<div id="app">
+  <div id="flat" aria-label="Map of Camp Tahquitz"></div>
+  <div id="pins" class="flat"></div>
+
+  <header id="top">
+    <div id="searchbox">
+      <input id="search" type="search" placeholder="Search places and trails" autocomplete="off" aria-label="Search places and trails">
+      <ul id="results" hidden></ul>
+    </div>
+    <div id="mode" role="group" aria-label="Flat map or 3D map">
+      <button id="mode-2d" aria-pressed="true">2D</button><button id="mode-3d" aria-pressed="false">3D</button>
+    </div>
+    <button id="now" title="The time and weather at camp right now"><span id="now-text">Camp Tahquitz</span></button>
+    <div id="when" hidden role="group" aria-label="Show camp at another time"></div>
+  </header>
+
+  <aside id="card" hidden>
+    <button id="card-close" aria-label="Close">×</button>
+    <div id="card-photos" hidden><img id="card-photo" alt="" loading="lazy"><span id="card-photo-n" hidden></span></div>
+    <div id="card-cat"></div>
+    <h2 id="card-name"></h2>
+    <div id="card-status" hidden></div>
+    <ul id="card-facts" hidden></ul>
+    <p id="card-desc"></p>
+    <div id="card-stats" hidden></div>
+    <a id="card-main" target="_blank" rel="noopener" hidden></a>
+    <div id="card-actions">
+      <button id="card-walk">Walk here</button>
+      <button id="card-link">Copy link</button>
+    </div>
+    <section id="card-badges" hidden></section>
+  </aside>
+
+  <button id="play" title="A day at camp, from wake-up to lights out"><b>&#9654;</b> A day at camp</button>
+  <button id="compass" title="Show the whole camp, north up" aria-label="Show the whole camp, north up"><i>N</i></button>
+
+  <div id="walkbar" hidden><span id="walkmsg"></span><span id="elev"></span><button id="walk-exit">Exit walk</button></div>
+  <div id="stick" hidden><i></i></div>
+
+  <div id="tour" hidden>
+    <div id="tour-hint" hidden>Drag to look around</div>
+    <div id="tour-stillbox" hidden><img id="tour-still" alt=""></div>
+    <div id="tour-box">
+      <div id="tour-head"><span id="tour-step"></span><span id="tour-time"></span><button id="tour-exit" aria-label="Leave the tour">×</button></div>
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div id="tour-end" hidden></div>
+      <div id="tour-foot"><div id="tour-nav"><button id="tour-back">Back</button><button id="tour-next">Next</button></div><div id="tour-picks" hidden></div></div>
+    </div>
+  </div>
+
+  <div id="help">Drag to move · pinch or scroll to zoom · tap a place</div>
+  <div id="loading" hidden></div>
+  <div id="note" hidden></div>
+</div>
+<script type="module" src="boot2d.js?v=202612151215"></script>
+</body>
+</html>
