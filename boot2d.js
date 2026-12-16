@@ -19,6 +19,8 @@ const json = (u, optional) => fetch(u + V).then((r) => { if (!r.ok) throw new Er
   // Shown in a frame on the camp's website, a place's link is the website page's address, not this file's. The website
   // page hands its own address over in ?at=, and passes a #place on to the frame.
   const at = (() => { try { const u = new URL(q.get('at') || ''); return /^https:$/.test(u.protocol) && /(^|\.)camptahquitz\.com$/.test(u.hostname) ? u.origin + u.pathname : ''; } catch { return ''; } })();
+  // (the website's own round accessibility button sits over the frame's bottom right corner: the compass moves up clear of it)
+  if (at) { const s = document.createElement('style'); s.textContent = '#compass { bottom: 84px; }'; document.head.append(s); }
   if (at) $('card-link').addEventListener('click', async (e) => {
     e.stopImmediatePropagation(); const b = $('card-link'), link = at + location.hash;
     try { await navigator.clipboard.writeText(link); b.textContent = 'Link copied'; } catch { prompt('Copy this link', link); }
