@@ -11,10 +11,10 @@
 //   - on a phone the caption is a slim sheet, and the scene is framed in the part of the screen left clear above it
 // On the flat map (or a device with no 3D) each stop is a still picture taken from the 3D scene (img/tour/<id>.webp, made by
 // _work/pt/tour_stills.mjs), with the same words and buttons and a dot on the map.
-import { fromCamp } from './env.js?v=202612151215';
-import { hhmm } from './ui.js?v=202612151215';
+import { fromCamp } from './env.js?v=202612161428';
+import { hhmm } from './ui.js?v=202612161428';
 
-const V = '?v=202612151215';
+const V = '?v=202612161428';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const TOUR_DAY = [2027, 7, 2];

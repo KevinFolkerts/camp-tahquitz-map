@@ -35,8 +35,13 @@ button { font: inherit; cursor: pointer; }
 /* on the flat map the names are in the drawing: a dot on each place, a clear ring over each campsite's number */
 #pins.flat .pin.tagged .txt, #pins.flat .pin.campsite .txt, #pins.flat .pin.nolabel .txt { display: none; }
 #pins.flat .pin.campsite.sel .txt { display: block; }
-#pins.flat .pin.tagged .dot { opacity: 0; }                       /* still a target on the building; the name beside it is one too */
-#pins.flat .pin.tagged.sel .dot { opacity: 1; }
+/* every place shows its dot in its category's colour, so a visitor can see what can be tapped (Kevin, Dec 16: "so few actual
+   pins"); the name in the drawing beside it is a target too. On a computer, the mouse over either lights up both. */
+@media (hover: hover) {
+  #pins.flat .tag.hot { outline: 2px solid #facc15; background: rgba(250, 204, 21, .28); }
+  #pins.flat .pin.hot .dot { transform: scale(1.3); outline: 2px solid #facc15; }
+}
+#pins.flat .pin .dot { transition: transform .12s; }
 .tag { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border-radius: 6px; }
 .tag.hidden, #pins:not(.flat) .tag { display: none; }
 .tag.sel { outline: 3px solid #facc15; background: rgba(250, 204, 21, .22); }

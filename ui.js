@@ -5,9 +5,9 @@
 // A view: { kind: '2d' | '3d', focus(place), fitRoute(route), home(), getFlat() -> { x, z, mpp }, setFlat({ x, z, mpp }),
 //           show(on), outline(siteId | null), showRoute(route | null) }  and, in 3D only: walkTo(place), walkRoute(route),
 //           ride(name), setWhen(key), elevFt(x, z), nowSource().
-import { loadForecast, skyWords } from './wx.js?v=202612151215';
+import { loadForecast, skyWords } from './wx.js?v=202612161428';
 
-const V = '?v=202612151215';
+const V = '?v=202612161428';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const link = (href, text, cls) => { const a = mk('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -40,6 +40,8 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
     if (p.tag) {                                                // where its name is written on the flat map: a tap on the name opens the card too
       const t = mk('div', 'tag hidden'); t.addEventListener('click', (ev) => { ev.stopPropagation(); if (!ui.tourOn) ui.select(o, false); });
       pinLayer.append(t); o.tagEl = t; el.classList.add('tagged');
+      const hot = (on) => () => { t.classList.toggle('hot', on); el.classList.toggle('hot', on); };      // the mouse over the name or the dot lights up both
+      for (const e of [t, el]) { e.addEventListener('mouseenter', hot(true)); e.addEventListener('mouseleave', hot(false)); }
     }
     ui.places.push(o); ui.byPri = [...ui.places].sort((a, b) => b.pri - a.pri);
     return o;

@@ -3,7 +3,7 @@
 // all a visitor needs on a slow connection or a device that cannot run 3D: drag to move, pinch or scroll to zoom, tap a
 // place for its card, tap a trail for its name and length. The picture is one small image first (2048 px); sharper tiles
 // (8 x 8 of 1024 px) are fetched for the part in view once the visitor zooms in.
-const V = '?v=202612151215';
+const V = '?v=202612161428';
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -73,9 +73,16 @@ export function makeMap2D(ui) {
     pinLayer.style.setProperty('--r', Math.max(12, 16.6 / st.mpp).toFixed(1) + 'px');
     for (const p of ui.places) {
       const sx = (p.x - st.x) / st.mpp + w / 2, sy = (p.z - st.z) / st.mpp + h / 2;
-      const on = !p.only3d && !ui.tourOn && sx > -30 && sx < w + 30 && sy > -30 && sy < h + 30 && (p.cat === 'campsite' || ui.showsAt(p, st.mpp));
+      const on = !p.only3d && !p.no2d && !ui.tourOn && sx > -30 && sx < w + 30 && sy > -30 && sy < h + 30 && (p.cat === 'campsite' || ui.showsAt(p, st.mpp) || (p.tag && p.pri >= 5 && st.mpp < 3));   // a named program area or building keeps its dot out to the whole-camp view
       p.el.classList.toggle('hidden', !on);
-      if (on) { p.sx = sx; p.sy = sy; p.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(0, -50%)`; }
+      if (on) {
+        p.sx = sx; p.sy = sy; let dx = sx, dy = sy;
+        if (p.tag) {                                            // a dot that would sit on its own drawn name moves just off the name's left end
+          const [x0, z0, x1, z1] = p.tag, l = (x0 - st.x) / st.mpp + w / 2, r = (x1 - st.x) / st.mpp + w / 2, t = (z0 - st.z) / st.mpp + h / 2, b = (z1 - st.z) / st.mpp + h / 2;
+          if (sx > l - 7 && sx < r + 7 && sy > t - 7 && sy < b + 7) { dx = l - 9; dy = (t + b) / 2; }
+        }
+        p.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) translate(0, -50%)`;
+      }
       if (p.tagEl) {                                            // its name as drawn: tappable
         const [x0, z0, x1, z1] = p.tag, l = (x0 - st.x) / st.mpp + w / 2 - 6, t = (z0 - st.z) / st.mpp + h / 2 - 6, tw = (x1 - x0) / st.mpp + 12, th = (z1 - z0) / st.mpp + 12;
         const tOn = !ui.tourOn && l < w && l + tw > 0 && t < h && t + th > 0 && tw > 14;
