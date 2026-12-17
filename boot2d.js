@@ -1,10 +1,10 @@
 // The flat map by itself (made by _work/build_standalone2d.py from interactive-map: edit there, not here).
 // It never loads the 3D map; the screen runs as it does on a device that cannot show 3D.
 //   index.html#commissary  opens a place's card      ?tour=1  starts "A day at camp"
-import { makeUI } from './ui.js?v=202612161758';
-import { makeMap2D } from './map2d.js?v=202612161758';
+import { makeUI } from './ui.js?v=202612171100';
+import { makeMap2D } from './map2d.js?v=202612171100';
 
-const V = '?v=202612161758';
+const V = '?v=202612171100';
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const json = (u, optional) => fetch(u + V).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }).catch((e) => { if (optional) return null; throw e; });
@@ -20,7 +20,7 @@ const json = (u, optional) => fetch(u + V).then((r) => { if (!r.ok) throw new Er
   // page hands its own address over in ?at=, and passes a #place on to the frame.
   const at = (() => { try { const u = new URL(q.get('at') || ''); return /^https:$/.test(u.protocol) && /(^|\.)camptahquitz\.com$/.test(u.hostname) ? u.origin + u.pathname : ''; } catch { return ''; } })();
   // (the website's own round accessibility button sits over the frame's bottom right corner: the compass moves up clear of it)
-  if (at) { const s = document.createElement('style'); s.textContent = '#compass { bottom: 84px; }'; document.head.append(s); }
+  if (at) { const s = document.createElement('style'); s.textContent = '#app { --cb: 84px; }'; document.head.append(s); }
   if (at) $('card-link').addEventListener('click', async (e) => {
     e.stopImmediatePropagation(); const b = $('card-link'), link = at + location.hash;
     try { await navigator.clipboard.writeText(link); b.textContent = 'Link copied'; } catch { prompt('Copy this link', link); }

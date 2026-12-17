@@ -3,7 +3,7 @@
 // all a visitor needs on a slow connection or a device that cannot run 3D: drag to move, pinch or scroll to zoom, tap a
 // place for its card, tap a trail for its name and length. The picture is one small image first (2048 px); sharper tiles
 // (8 x 8 of 1024 px) are fetched for the part in view once the visitor zooms in.
-const V = '?v=202612161758';
+const V = '?v=202612171100';
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -97,7 +97,7 @@ export function makeMap2D(ui) {
   const draw = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
 
   // ---------- moving about ----------
-  let anim = null;
+  let anim = null, zoomTo = 0;
   function animateTo(to, ms = 700) {
     const from = { ...st }, t0 = performance.now(); anim = t0;
     const step = (now) => {
@@ -154,7 +154,10 @@ export function makeMap2D(ui) {
   const siteLine = shape('polygon', 'site'), routeLine = shape('polyline', 'route'), dot = shape('circle', 'here');
   // a road or trail's highlight: its own ink cut from the drawing (img/flat/routes, made by _work/build_route_marks.py), so it
   // has the drawn shape and width; the plain line is only for a route with no cut-out
-  const mark = new Image(); mark.className = 'mark'; mark.alt = ''; mark.draggable = false; mark.hidden = true; world.insertBefore(mark, svg);
+  // Each highlight is a picture element of its own: one element given a new address kept showing the LAST route's picture,
+  // stretched over the new route's box, until the new one arrived (Kevin, Dec 17: "the previous selection flashing large
+  // across the screen").
+  let mark = null;
   let marksP = null; const marks = () => (marksP ||= fetch('data/route_marks.json' + V).then((r) => r.json()).catch(() => ({})));
   const view = {
     kind: '2d', state: st, render: draw,
@@ -168,14 +171,19 @@ export function makeMap2D(ui) {
       const [w, h] = size(); animateTo({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, mpp: Math.max((x1 - x0 + 120) / w, (z1 - z0 + 120) / (h * 0.6), 0.4) }, ms);
     },
     home() { animateTo({ x: 0, z: 40, mpp: homeMpp() }); },
+    // the + and - buttons: closer or farther about the middle of the clear part of the screen; false when there is no farther to go
+    zoomBy(k) { const [w, h] = size(), [t, , ch] = bars(), mpp = Math.min(Math.max((anim ? zoomTo : st.mpp) * k, MPP_MIN), fit() * 1.02), f = mpp / st.mpp, cz = (t + ch / 2 - h / 2) * st.mpp;
+      zoomTo = mpp; animateTo({ x: st.x, z: st.z + cz * (1 - f), mpp }, 220); },
+    zoomEnds: () => [st.mpp <= MPP_MIN * 1.01, st.mpp >= fit() * 0.99],
     flyTo(x, z, mpp, ms) { animateTo({ x, z, mpp }, ms); },
     outline(id) { const P = ui.areaOf(id); siteLine.style.display = P ? '' : 'none'; if (P) siteLine.setAttribute('points', P.map((q) => q.join(',')).join(' ')); },
     async showRoute(r) {
-      routeLine.style.display = 'none'; mark.hidden = true; if (!r) return;
+      routeLine.style.display = 'none'; if (mark) { mark.remove(); mark = null; } if (!r) return;
       const b = (await marks())[r.id]; if (ui.selRoute !== r) return;
       if (!b) { routeLine.style.display = ''; routeLine.setAttribute('points', r.line.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')); return; }
-      const k = BASE / E; Object.assign(mark.style, { left: (b[0] + HALF) * k + 'px', top: (b[1] + HALF) * k + 'px', width: (b[2] - b[0]) * k + 'px', height: (b[3] - b[1]) * k + 'px' });
-      mark.src = `img/flat/routes/${r.id}.webp${V}`; mark.hidden = false;
+      const k = BASE / E, im = new Image(); im.className = 'mark'; im.alt = ''; im.draggable = false;
+      Object.assign(im.style, { left: (b[0] + HALF) * k + 'px', top: (b[1] + HALF) * k + 'px', width: (b[2] - b[0]) * k + 'px', height: (b[3] - b[1]) * k + 'px' });
+      im.src = `img/flat/routes/${r.id}.webp${V}`; world.insertBefore(im, svg); mark = im;
     },
     here(xz) { view.hereAt = xz; dot.style.display = xz ? '' : 'none'; if (xz) { dot.setAttribute('cx', xz[0]); dot.setAttribute('cy', xz[1]); dot.setAttribute('r', 9 * st.mpp); } },
   };

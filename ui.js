@@ -5,9 +5,9 @@
 // A view: { kind: '2d' | '3d', focus(place), fitRoute(route), home(), getFlat() -> { x, z, mpp }, setFlat({ x, z, mpp }),
 //           show(on), outline(siteId | null), showRoute(route | null) }  and, in 3D only: walkTo(place), walkRoute(route),
 //           ride(name), setWhen(key), elevFt(x, z), nowSource().
-import { loadForecast, skyWords } from './wx.js?v=202612161758';
+import { loadForecast, skyWords } from './wx.js?v=202612171100';
 
-const V = '?v=202612161758';
+const V = '?v=202612171100';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const link = (href, text, cls) => { const a = mk('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -280,6 +280,26 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
   $('mode-2d').addEventListener('click', () => { ui.userChose2d = true; if (!ui.tourOn) ui.setMode('2d'); });
   $('mode-3d').addEventListener('click', () => { ui.userChose2d = false; if (!ui.tourOn) ui.go3d().catch(() => {}); });
   $('compass').addEventListener('click', () => { if (ui.view && !ui.tourOn) ui.view.home(); });
+  // + and -: on the flat map (the 3D map is zoomed by its own gestures)
+  const zin = $('zoom-in'), zout = $('zoom-out');
+  const zoomEnds = () => { const e = ui.view && ui.view.zoomEnds ? ui.view.zoomEnds() : [false, false]; zin.disabled = e[0]; zout.disabled = e[1]; $('zoom').hidden = !(ui.view && ui.view.zoomBy); };
+  zin.addEventListener('click', () => { if (ui.view && ui.view.zoomBy) { ui.touched(); ui.view.zoomBy(0.5); } });
+  zout.addEventListener('click', () => { if (ui.view && ui.view.zoomBy) { ui.touched(); ui.view.zoomBy(2); } });
+  setInterval(zoomEnds, 300); ui.on('mode', zoomEnds);
+  // Full screen, on the map itself. Where the browser lets this page fill the screen, it does. In a frame that may not
+  // (the website's page), or on an iPhone, the button opens the map by itself in a new tab; the page opened by itself on a
+  // device with no full screen has no button.
+  { const fs = $('fs'), d = document, root = d.documentElement, framed = (() => { try { return window.top !== window; } catch { return true; } })();
+    const can = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled), isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+    const tab = () => window.open(location.href, '_blank', 'noopener');
+    fs.hidden = !(can || framed);
+    fs.addEventListener('click', () => {
+      if (isOn()) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      if (!can) return tab();
+      try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (p && p.catch) p.catch(() => { if (framed) tab(); }); } catch { if (framed) tab(); }
+    });
+    const sync = () => { const on = isOn(); fs.classList.toggle('on', on); fs.title = on ? 'Leave full screen' : 'Full screen'; fs.setAttribute('aria-label', fs.title); };
+    d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync); }
 
   // ---------- Play: a day at camp (tour.js, loaded when first pressed) ----------
   let tourP = null;

@@ -13,10 +13,10 @@
 //   - on a phone the caption is a slim sheet, and the scene is framed in the part of the screen left clear above it
 // On the flat map (or a device with no 3D) the stops are words and a dot on the map, with no pictures (Kevin, 2026-12-16: the
 // stills from the 3D scene "shouldnt be there").
-import { fromCamp } from './env.js?v=202612161758';
-import { hhmm } from './ui.js?v=202612161758';
+import { fromCamp } from './env.js?v=202612171100';
+import { hhmm } from './ui.js?v=202612171100';
 
-const V = '?v=202612161758';
+const V = '?v=202612171100';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const TOUR_DAY = [2027, 7, 2];
@@ -44,7 +44,7 @@ export const STOPS = {
   horses: { title: 'A trail ride from the Wrangler', time: '13:45:00', place: 'wrangler', area: 'wrangler', lower: true, ride: 3, text: 'You are in the saddle for this one: last in line on a trail ride at the edge of the Cienega Grande.' },
   'shotgun-pm': { title: 'Troop shoot at Shotgun', time: '15:00:00', place: 'shotgun', area: 'shotgun', cam: 'shotgun', lower: true, text: 'The afternoon troop shoot: the whole troop takes turns at the trap house. Pull!' },
   'rifle-pm': { title: 'Troop shoot at Rifle', time: '15:00:00', place: 'rifle', area: 'rifle', cam: 'rifle', lower: true, text: 'The afternoon troop shoot at the Rifle Range: leaders and Scouts side by side on the line.' },
-  'archery-pm': { title: 'Troop shoot at Archery', time: '15:00:00', place: 'archery', area: 'archery', lower: true, text: 'The afternoon troop shoot at Archery: who in the troop can put three in the gold?' },
+  'archery-pm': { title: 'Troop shoot at Archery', time: '15:00:00', place: 'archery', area: 'archery', cam: 'archery', lower: true, text: 'The afternoon troop shoot at Archery: who in the troop can put three in the gold?' },
   'tower-pm': { title: 'Climb the Tower', time: '16:15:00', place: 'tower', area: 'tower', cam: 'tower', text: 'Open climbing in the afternoon. Forty-five feet up, and the whole camp below you.' },
   'high-cope': { title: 'High C.O.P.E.', time: '16:15:00', place: 'high-cope', area: 'high-cope', text: 'Twenty-five feet up: walk the cable, swing on the ropes, and finish on the zipline.' },
   'low-cope': { title: 'Low C.O.P.E.', time: '16:15:00', place: 'low-cope', area: 'low-cope', text: 'Teamwork on the low elements: the problems only the whole patrol can solve together.' },

@@ -19,7 +19,7 @@ button { font: inherit; cursor: pointer; }
 #flat .over .route { fill: none; stroke: #f97316; stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
 #flat .over .here { fill: #dc2626; stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; }
 #pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
-#top, #card, #play, #compass, #help { z-index: 20; }
+#top, #card, #play, #compass, #mapctl, #help { z-index: 20; }
 #loading, #note { z-index: 30; }
 
 /* pins */
@@ -97,9 +97,20 @@ body.no-3d #now { cursor: default; }
 /* Play, the compass, the help line */
 #play { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); border: 0; border-radius: 999px; padding: 11px 20px 11px 16px; background: #14532d; color: #fde047; font-weight: 700; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.4); white-space: nowrap; }
 #play b { font-size: 13px; margin-right: 4px; }
-#compass { position: absolute; right: 12px; bottom: 16px; width: 46px; height: 46px; border: 2px solid #fff; border-radius: 50%; background: #14532d; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); padding: 0; }
+#compass { position: absolute; right: 12px; bottom: var(--cb, 16px); width: 46px; height: 46px; border: 2px solid #fff; border-radius: 50%; background: #14532d; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); padding: 0; }
 #compass i { font-style: normal; color: #fde047; font-weight: 800; font-size: 14px; display: block; transform-origin: 50% 50%; line-height: 1; }
 #compass i::before { content: "▲"; display: block; font-size: 9px; line-height: 8px; text-align: center; }
+/* on the map itself, above the compass: full screen, then closer and farther (Kevin, Dec 17) */
+#mapctl { position: absolute; right: 13px; bottom: calc(var(--cb, 16px) + 58px); width: 44px; display: flex; flex-direction: column; gap: 10px; }
+#mapctl button { width: 44px; height: 44px; border: 0; padding: 0; background: #fff; color: #14532d; display: grid; place-items: center; font-size: 26px; font-weight: 700; line-height: 1; }
+#mapctl button:hover { background: #ecfccb; }
+#mapctl button:disabled { color: #a8a29e; background: #f5f5f4; cursor: default; }
+#fs { border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+#fs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#fs .back, #fs.on .go { display: none; }
+#fs.on .back { display: inline; }
+#zoom { border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+#zoom button + button { border-top: 1px solid #d6d3d1; }
 #help { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); background: rgba(0,0,0,.62); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; transition: opacity .6s; pointer-events: none; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
 #help.gone { opacity: 0; }
 #loading { position: absolute; left: 12px; bottom: 20px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.94); border-radius: 999px; padding: 7px 14px 7px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 13px; font-weight: 600; color: #14532d; }
@@ -114,7 +125,7 @@ body.no-3d #now { cursor: default; }
 #walkbar button { border: 0; border-radius: 7px; padding: 7px 12px; background: #fde047; color: #1c1917; font-weight: 700; white-space: nowrap; margin-left: auto; }
 #stick { position: absolute; left: 22px; bottom: 70px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.8); z-index: 25; touch-action: none; }
 #stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: rgba(20,83,45,.9); border: 2px solid #fff; }
-body.walking #top, body.walking #help, body.walking #play { display: none; }
+body.walking #top, body.walking #help, body.walking #play, body.walking #zoom { display: none; }
 body.picking #scene { cursor: crosshair; }
 
 /* the tour: a caption with Next and Back; on the flat map, a still picture above it */
@@ -155,14 +166,14 @@ body.touring #scene { cursor: grab; }
 #tour-nav button { flex: 1; border: 0; border-radius: 10px; padding: 11px; font-weight: 700; font-size: 15px; background: #14532d; color: #fff; }
 #tour-nav #tour-back { flex: 0 0 96px; background: #e7e5e4; color: #1c1917; }
 #tour-nav button:disabled { opacity: .35; }
-body.touring #top, body.touring #play, body.touring #compass, body.touring #help, body.touring #card, body.touring #loading { display: none; }
+body.touring #top, body.touring #play, body.touring #compass, body.touring #mapctl, body.touring #help, body.touring #card, body.touring #loading { display: none; }
 body.tour-winding #tour-box { opacity: .55; }
 body.still #tour-box { display: none; }
 
 @media (max-width: 640px) {
   #searchbox { flex: 1 1 0; }
   #now { flex: 1 1 100%; font-size: 13px; padding: 6px 12px; min-height: 36px; }
-  body.card-open #play, body.card-open #compass, body.card-open #help { display: none; }
+  body.card-open #play, body.card-open #compass, body.card-open #mapctl, body.card-open #help { display: none; }
   #loading { left: 10px; bottom: auto; top: 100px; font-size: 12px; padding: 5px 12px 5px 8px; }
   #help { bottom: 72px; font-size: 11.5px; }
   #card { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-height: 52%; border-radius: 14px 14px 0 0; }
