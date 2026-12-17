@@ -1,7 +1,9 @@
 // Play: a day at camp. A living slide show of one summer day, from wake-up at Campsite 7 to lights out (Kevin, 2026-12-14):
 // fixed camera positions and moves; Next moves forward through time and across camp to the next big moment; once there the
-// scene plays at normal speed until Next, Back or Exit. At three stops the visitor picks one of two (Tower or Trades, Pool or
-// Lake, Shotgun or Rifle): the pick's two picture buttons take the place of Next. Between stops the clock winds forward in view.
+// scene plays at normal speed until Next, Back or Exit. Between stops the clock winds forward in view.
+// Choose your own day (Kevin, 2026-12-16): after breakfast the visitor makes three picks of a merit badge class, each taking
+// them to that badge's area, and after lunch three picks of an afternoon activity; three different areas each half-day, and
+// nothing picked for them. A pick's three choices take the place of Next, under a plain "Choose" line.
 // The day is a fair Friday in the summer session: July 2, 2027 (no moon in the evening sky, so the last stop has the Milky
 // Way). The weather is always fair. At the end the tour hands back to the live map.
 // Kevin's changes of 2026-12-14 (second round):
@@ -9,12 +11,12 @@
 //   - the way into lower camp is a flight over the Highway 38 footbridge, with the bridge in view on the way (not a walk across it)
 //   - at the horses the camera rides: it is the eyes of the last rider on the trail ride
 //   - on a phone the caption is a slim sheet, and the scene is framed in the part of the screen left clear above it
-// On the flat map (or a device with no 3D) each stop is a still picture taken from the 3D scene (img/tour/<id>.webp, made by
-// _work/pt/tour_stills.mjs), with the same words and buttons and a dot on the map.
-import { fromCamp } from './env.js?v=202612161428';
-import { hhmm } from './ui.js?v=202612161428';
+// On the flat map (or a device with no 3D) the stops are words and a dot on the map, with no pictures (Kevin, 2026-12-16: the
+// stills from the 3D scene "shouldnt be there").
+import { fromCamp } from './env.js?v=202612161758';
+import { hhmm } from './ui.js?v=202612161758';
 
-const V = '?v=202612161428';
+const V = '?v=202612161758';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const TOUR_DAY = [2027, 7, 2];
@@ -26,28 +28,56 @@ export const STOPS = {
   wake: { title: 'Good morning, Campsite 7', time: '06:15:00', place: 'site-7', text: 'First light at Jepson, Campsite 7. Tents unzip, Scouts crawl out, and the day starts with a stretch.' },
   flags: { title: 'Flags at the Trading Post', time: '06:59:45', place: 'trading-post', text: 'Seven o’clock. Every troop lines up by campsite below the flagpole, salutes, and watches the colors go up.' },
   breakfast: { title: 'Breakfast under the pines', time: '07:20:00', place: 'commissary', text: 'The line runs along the road to the Commissary porch. Trays come out to the picnic tables under the canopies.' },
-  tower: { title: 'The Tower', time: '09:30:00', place: 'tower', area: 'tower', text: 'A 45-foot climbing tower that tops out above the forest canopy. Climb, belay, and ride the rope back down.' },
-  trades: { title: 'Trades', time: '09:30:00', place: 'trades', area: 'trades', text: 'The hammer and the anvil sing. Scouts learn woodworking, metalworking, home repair, and plumbing.' },
-  pool: { title: 'The Alpine Pool', time: '14:15:00', place: 'pool', text: 'Open swim at the edge of the Upper Meadow. Every troop gets a swim session every day.' },
-  lake: { title: 'The lake', time: '14:15:00', place: 'lake', lower: true, text: 'Over the footbridge and down to the water: canoes, rowboats, kayaks, and paddle boards.' },
-  shotgun: { title: 'Shotgun Range', time: '15:15:00', place: 'shotgun', area: 'shotgun', lower: true, text: 'Trap shooting with 20 gauge shotguns. Call for the clay, swing, and break it.' },
-  rifle: { title: 'Rifle Range', time: '15:15:00', place: 'rifle', area: 'rifle', lower: true, text: '.22 rifles with Olympic sights, prone on the mats, fifty feet to the targets.' },
-  horses: { title: 'The Wrangler', time: '16:15:00', place: 'wrangler', area: 'wrangler', lower: true, ride: 3, text: 'You are in the saddle for this one: last in line on a trail ride at the edge of the Cienega Grande.' },
+  // the morning: three merit badge classes (classes run 8:00 to 12:30)
+  tower: { title: 'Climbing at the Tower', time: '08:30:00', place: 'tower', area: 'tower', text: 'Climbing merit badge on the 45-foot tower, which tops out above the forest canopy. Climb, belay, and ride the rope back down.' },
+  trades: { title: 'Woodwork at Trades', time: '08:30:00', place: 'trades', area: 'trades', text: 'Woodwork merit badge. The saws, the planes, and the hammer and anvil next door, where Scouts also learn metalwork and home repairs.' },
+  stem: { title: 'Robotics at the STEM Lab', time: '08:30:00', place: 'kiwanis-lodge', area: 'stem', lower: true, text: 'Robotics merit badge in K-Lodge, home of the STEM Lab: build it, program it, and set it loose. Programming and Game Design meet here too.' },
+  'outdoor-skills': { title: 'Pioneering at Outdoor Skills', time: '10:00:00', place: 'outdoor-skills', area: 'outdoor-skills', text: 'Pioneering merit badge: lashings, knots, and spars, at the historic log cabin by the Upper Meadow. First Aid and Orienteering are taught here too.' },
+  'craft-lodge': { title: 'Leatherwork at the Craft Lodge', time: '10:00:00', place: 'craft-lodge', area: 'craft-lodge', text: 'Leatherwork merit badge: cut, stamp, and lace your own project in one of the camp’s 1880s pioneer cabins.' },
+  'nature-lodge': { title: 'Nature at the Nature Lodge', time: '10:00:00', place: 'nature-lodge', area: 'nature-lodge', text: 'Nature merit badge at the old "Mansion" on the hill: snakes, lizards, birds, rocks, and the ponderosa forest all around it.' },
+  rifle: { title: 'Rifle Shooting', time: '11:30:00', place: 'rifle', area: 'rifle', lower: true, text: 'Rifle Shooting merit badge: .22 rifles with Olympic sights, prone on the mats, fifty feet to the targets.' },
+  archery: { title: 'Archery', time: '11:30:00', place: 'archery', area: 'archery', lower: true, text: 'Archery merit badge: recurve bows on the 30, 40, and 50 foot lines. Nock, draw, anchor, release.' },
+  shotgun: { title: 'Shotgun Shooting', time: '11:30:00', place: 'shotgun', area: 'shotgun', lower: true, text: 'Shotgun Shooting merit badge: trap with 20 gauge shotguns. Call for the clay, swing, and break it.' },
+  // the afternoon: three activities (afternoon program 1:30 to 5:00)
+  pool: { title: 'Open swim at the Alpine Pool', time: '13:45:00', place: 'pool', text: 'Open swim at the edge of the Upper Meadow. Every troop gets a swim session every day.' },
+  lake: { title: 'Boating on the lake', time: '13:45:00', place: 'lake', lower: true, text: 'Over the footbridge and down to the water: canoes, rowboats, kayaks, and paddle boards.' },
+  horses: { title: 'A trail ride from the Wrangler', time: '13:45:00', place: 'wrangler', area: 'wrangler', lower: true, ride: 3, text: 'You are in the saddle for this one: last in line on a trail ride at the edge of the Cienega Grande.' },
+  'shotgun-pm': { title: 'Troop shoot at Shotgun', time: '15:00:00', place: 'shotgun', area: 'shotgun', cam: 'shotgun', lower: true, text: 'The afternoon troop shoot: the whole troop takes turns at the trap house. Pull!' },
+  'rifle-pm': { title: 'Troop shoot at Rifle', time: '15:00:00', place: 'rifle', area: 'rifle', cam: 'rifle', lower: true, text: 'The afternoon troop shoot at the Rifle Range: leaders and Scouts side by side on the line.' },
+  'archery-pm': { title: 'Troop shoot at Archery', time: '15:00:00', place: 'archery', area: 'archery', lower: true, text: 'The afternoon troop shoot at Archery: who in the troop can put three in the gold?' },
+  'tower-pm': { title: 'Climb the Tower', time: '16:15:00', place: 'tower', area: 'tower', cam: 'tower', text: 'Open climbing in the afternoon. Forty-five feet up, and the whole camp below you.' },
+  'high-cope': { title: 'High C.O.P.E.', time: '16:15:00', place: 'high-cope', area: 'high-cope', text: 'Twenty-five feet up: walk the cable, swing on the ropes, and finish on the zipline.' },
+  'low-cope': { title: 'Low C.O.P.E.', time: '16:15:00', place: 'low-cope', area: 'low-cope', text: 'Teamwork on the low elements: the problems only the whole patrol can solve together.' },
   sunset: { title: 'Sunset at Campsite 7', time: '19:25:00', place: 'site-7', text: 'Back at Jepson, the stand-out site with the best sunset in camp. The fire ring is lit and the chairs come out.' },
   campfire: { title: 'Campfire at the Bowl', time: '20:40:00', place: 'bowl', text: 'Friday’s closing campfire. 350 seats, two fires, songs, and skits from the staff.' },
   lightsout: { title: 'Lights out', time: '22:00:00', place: 'site-7', text: 'Ten o’clock. One by one the tents go dark, and the Milky Way has the sky to itself.' },
   end: { title: 'That was July. This is camp right now.', text: 'Summer camp runs June 20 to July 24, 2027. The cabins, the lodge, and the campsites rent year-round.' },
 };
-const PICKS = [['tower', 'trades'], ['pool', 'lake'], ['shotgun', 'rifle']];
-const LABEL = { tower: 'The Tower', trades: 'Trades', pool: 'The pool', lake: 'The lake', shotgun: 'Shotgun', rifle: 'Rifle' };
+// the picks: each one's three choices are three different areas, and so are the three picks of each half-day
+const PICKS = [
+  { ask: 'Choose your first merit badge', opts: ['tower', 'trades', 'stem'] },
+  { ask: 'Choose your second merit badge', opts: ['outdoor-skills', 'craft-lodge', 'nature-lodge'] },
+  { ask: 'Choose your third merit badge', opts: ['rifle', 'archery', 'shotgun'] },
+  { ask: 'After lunch: choose an activity', opts: ['pool', 'lake', 'horses'] },
+  { ask: 'Choose an afternoon troop shoot', opts: ['shotgun-pm', 'rifle-pm', 'archery-pm'] },
+  { ask: 'Choose your last activity of the afternoon', opts: ['tower-pm', 'high-cope', 'low-cope'] },
+];
+// a choice's button: what it is, and where
+const LABEL = { tower: ['Climbing', 'at the Tower'], trades: ['Woodwork', 'at Trades'], stem: ['Robotics', 'in the STEM Lab'],
+  'outdoor-skills': ['Pioneering', 'at Outdoor Skills'], 'craft-lodge': ['Leatherwork', 'at the Craft Lodge'], 'nature-lodge': ['Nature', 'at the Nature Lodge'],
+  rifle: ['Rifle Shooting', 'at the Rifle Range'], archery: ['Archery', 'at the Archery Range'], shotgun: ['Shotgun Shooting', 'at the Shotgun Range'],
+  pool: ['Open swim', 'at the Alpine Pool'], lake: ['Boating', 'on the lake'], horses: ['Trail ride', 'from the Wrangler'],
+  'shotgun-pm': ['Shotgun', 'trap shooting'], 'rifle-pm': ['Rifle', '.22 rifles'], 'archery-pm': ['Archery', 'recurve bows'],
+  'tower-pm': ['The Tower', '45-foot climb'], 'high-cope': ['High C.O.P.E.', 'cables and zipline'], 'low-cope': ['Low C.O.P.E.', 'teamwork games'] };
+const FIRST_PICK = 3;                                            // the stop the first pick leads to: after wake, flags, breakfast
 const stopMs = (id) => { const [h, m, s] = STOPS[id].time.split(':').map(Number); return fromCamp(TOUR_DAY[0], TOUR_DAY[1], TOUR_DAY[2], h, m) + (s || 0) * 1000; };
 // how far the visitor may turn the camera from where a stop sets it (Kevin: 75 degrees left and right, 25 up and down)
 const LOOK = { yaw: 75 * Math.PI / 180, pitch: 25 * Math.PI / 180, speed: 1.4 };
 
 export function makeTour(ui) {
-  const tour = { on: false, at: 0, picks: [null, null, null], mode: '2d', turn: { yaw: 0, pitch: 0 } };
+  const tour = { on: false, at: 0, picks: PICKS.map(() => null), mode: '2d', turn: { yaw: 0, pitch: 0 } };
   // the day's order with the picks made so far; a pick not yet made is a fork: [a, b]
-  const seq = () => ['wake', 'flags', 'breakfast', ...PICKS.map((p, k) => tour.picks[k] || p), 'horses', 'sunset', 'campfire', 'lightsout', 'end'];
+  const seq = () => ['wake', 'flags', 'breakfast', ...PICKS.map((p, k) => tour.picks[k] || p.opts), 'sunset', 'campfire', 'lightsout', 'end'];
   const placeOf = (id) => ui.places.find((p) => p.id === STOPS[id].place);
 
   // ================= the 3D tour: the camera and the clock =================
@@ -63,7 +93,8 @@ export function makeTour(ui) {
   function fixedPose(id) {
     const P = (pid) => ui.places.find((p) => p.id === pid), cd = day, S7 = cd && cd.sites.find((s) => s.id === 'site-7');
     const T = (cd && cd.cams) || {};                              // picked for a clear view by _work/build_scenes.py
-    if (T[id]) return look(T[id][0], T[id][1], T[id][2], id === 'sunset' || id === 'lightsout' ? 0.015 : 0.03);
+    const tk = STOPS[id].cam || id;                               // (an afternoon stop at a morning stop's area uses its camera)
+    if (T[tk]) return look(T[tk][0], T[tk][1], T[tk][2], id === 'sunset' || id === 'lightsout' ? 0.015 : 0.03);
     if (id === 'wake' && S7) { const r = S7.ring; return look([r[0] + 9, 2.1, r[1] + 11], [r[0] - 2, 1.0, r[1] - 3], 58); }
     if (id === 'sunset' && S7) { const r = S7.ring, a = 298 * Math.PI / 180, wx = Math.sin(a), wz = -Math.cos(a); return look([r[0] - wx * 7.5 - wz * 1.5, 1.55, r[1] - wz * 7.5 + wx * 1.5], [r[0] + wx * 30, 4.5, r[1] + wz * 30], 52, 0.015); }
     if (id === 'lightsout' && S7) { const r = S7.ring; return look([r[0] + 12, 1.7, r[1] + 9], [r[0] - 6, 5.5, r[1] - 8], 66, 0.02); }
@@ -213,33 +244,37 @@ export function makeTour(ui) {
   }
 
   // ================= the words and buttons (the same in 2D and 3D) =================
-  const still = (id) => `img/tour/${id}.webp${V}`;
   function show() {
     const S = seq(), id = S[tour.at], stop = STOPS[id], next = S[tour.at + 1];
     $('tour-step').textContent = id === 'end' ? '' : `Stop ${tour.at + 1} of ${S.length - 1}`;
     $('tour-time').textContent = id === 'end' ? '' : tour.mode === '3d' ? hhmm(api.env.now()) : hhmm(stopMs(id));
     $('tour-title').textContent = stop.title; $('tour-text').textContent = stop.text;
     $('tour-back').disabled = tour.at === 0;
-    // the way on: Next, or the pick of two, or (at the end) the ways out
+    // the way on: Next, or a pick (a plain "Choose" line and three choices), or (at the end) the ways out
     const fork = Array.isArray(next), picks = $('tour-picks'), end = $('tour-end');
     picks.hidden = !fork; picks.replaceChildren(); end.hidden = id !== 'end'; end.replaceChildren(); $('tour-foot').classList.toggle('fork', fork);
     $('tour-next').hidden = fork || id === 'end';
-    if (fork) for (const opt of next) {
-      const b = mk('button');
-      b.append(mk('span', null, LABEL[opt])); b.addEventListener('click', () => { tour.picks[PICKS.findIndex((p) => p.includes(opt))] = opt; goTo(tour.at + 1); });
-      picks.append(b);
+    if (fork) {
+      const k = PICKS.findIndex((p) => p.opts === next), half = k < 3 ? 'Morning' : 'Afternoon';
+      const ask = mk('div', 'ask'); ask.append(mk('span', 'way', `Choose your own adventure · ${half} ${(k % 3) + 1} of 3`), mk('strong', null, PICKS[k].ask));
+      const row = mk('div', 'opts');
+      for (const opt of next) {
+        const b = mk('button'); b.append(mk('b', null, LABEL[opt][0]), mk('small', null, LABEL[opt][1]));
+        b.addEventListener('click', () => { tour.picks[k] = opt; goTo(tour.at + 1); });
+        row.append(b);
+      }
+      picks.append(ask, row);
     }
     if (id === 'end') {
       const a = (href, text) => { const e = mk('a', null, text); e.href = href; e.target = '_blank'; e.rel = 'noopener'; return e; };
       end.append(a(REGISTER, 'Register for summer camp'), a(RENT, 'Check rental dates'));
-      PICKS.forEach((p, k) => { const other = p.find((o) => o !== tour.picks[k]); if (!tour.picks[k] || !other) return;        // the ones skipped
-        const b = mk('button', 'more', 'See ' + LABEL[other].replace(/^The /, 'the ')); b.addEventListener('click', () => { tour.picks[k] = other; goTo(3 + k); }); end.append(b); });
+      const again = mk('button', 'more', 'Choose a different day'); again.addEventListener('click', () => { tour.picks = PICKS.map(() => null); goTo(FIRST_PICK - 1); }); end.append(again);
       const done = mk('button', 'more', 'Back to the map'); done.addEventListener('click', stop_); end.append(done);
     }
     if (tour.mode === '2d') {
       $('tour-stillbox').hidden = true;
       const p = id !== 'end' && placeOf(id);
-      // the place sits in the strip of map left between the picture and the words
+      // the place sits a little above the middle of the map, clear of the words at the bottom
       if (p) { ui.view2d.flyTo(p.x, p.z + 0.08 * innerHeight, 1.0, 900); ui.view2d.here([p.x, p.z]); } else { ui.view2d.here(null); ui.view2d.home(); }
     }
   }
@@ -267,17 +302,17 @@ export function makeTour(ui) {
   }
   $('tour-next').addEventListener('click', () => goTo(tour.at + 1));
   // Back: to the stop before; from a picked stop that is back to the pick itself
-  const back = () => { if (trans || tour.at === 0) return; const k = tour.at - 3; if (k >= 0 && k < 3) tour.picks[k] = null; goTo(tour.at - 1); };
+  const back = () => { if (trans || tour.at === 0) return; const k = tour.at - FIRST_PICK; if (k >= 0 && k < PICKS.length) tour.picks[k] = null; goTo(tour.at - 1); };
   $('tour-back').addEventListener('click', back);
   $('tour-exit').addEventListener('click', stop_);
   window.addEventListener('keydown', (e) => { if (!tour.on) return; if (e.key === 'Escape') stop_(); else if (e.key === 'ArrowRight' && !$('tour-next').hidden) goTo(tour.at + 1); else if (e.key === 'ArrowLeft') back(); });
 
-  // start: in 3D when the 3D map is the one showing, otherwise with the still pictures
+  // start: in 3D when the 3D map is the one showing, otherwise on the flat map (words and a dot)
   tour.start = async (at = 0) => {
     if (tour.on) return;
     tour.mode = ui.mode === '3d' && ui.view3d ? '3d' : '2d';
     if (ui.selected) ui.select(null); else if (ui.selRoute) ui.selectRoute(null);
-    tour.on = true; ui.tourOn = true; tour.picks = [null, null, null]; document.body.classList.add('touring'); $('tour').hidden = false;
+    tour.on = true; ui.tourOn = true; tour.picks = PICKS.map(() => null); document.body.classList.add('touring'); $('tour').hidden = false;
     if (tour.mode === '3d') {
       api = ui.view3d.api;
       [prog, life, day] = await Promise.all([api.programP, Promise.resolve(api.campLife), api.campDayP]);
@@ -286,8 +321,8 @@ export function makeTour(ui) {
     // a stop named in the link (?tour=sunset) opens there, with the first of each pick before it taken
     const names = typeof at === 'string' ? at : null;
     if (names && STOPS[names]) {
-      const order = ['wake', 'flags', 'breakfast', ...PICKS, 'horses', 'sunset', 'campfire', 'lightsout', 'end'], pos = order.findIndex((o) => o === names || (Array.isArray(o) && o.includes(names)));
-      PICKS.forEach((p, k) => { tour.picks[k] = p.includes(names) ? names : 3 + k < pos ? p[0] : null; }); at = seq().indexOf(names);
+      const order = ['wake', 'flags', 'breakfast', ...PICKS.map((p) => p.opts), 'sunset', 'campfire', 'lightsout', 'end'], pos = order.findIndex((o) => o === names || (Array.isArray(o) && o.includes(names)));
+      PICKS.forEach((p, k) => { tour.picks[k] = p.opts.includes(names) ? names : FIRST_PICK + k < pos ? p.opts[0] : null; }); at = seq().indexOf(names);
     }
     tour.at = 0; goTo(Math.max(0, +at || 0), true); show();
   };

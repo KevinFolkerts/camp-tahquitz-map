@@ -1,10 +1,10 @@
 // The flat map by itself (made by _work/build_standalone2d.py from interactive-map: edit there, not here).
 // It never loads the 3D map; the screen runs as it does on a device that cannot show 3D.
 //   index.html#commissary  opens a place's card      ?tour=1  starts "A day at camp"
-import { makeUI } from './ui.js?v=202612161428';
-import { makeMap2D } from './map2d.js?v=202612161428';
+import { makeUI } from './ui.js?v=202612161758';
+import { makeMap2D } from './map2d.js?v=202612161758';
 
-const V = '?v=202612161428';
+const V = '?v=202612161758';
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const json = (u, optional) => fetch(u + V).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }).catch((e) => { if (optional) return null; throw e; });

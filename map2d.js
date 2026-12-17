@@ -3,7 +3,7 @@
 // all a visitor needs on a slow connection or a device that cannot run 3D: drag to move, pinch or scroll to zoom, tap a
 // place for its card, tap a trail for its name and length. The picture is one small image first (2048 px); sharper tiles
 // (8 x 8 of 1024 px) are fetched for the part in view once the visitor zooms in.
-const V = '?v=202612161428';
+const V = '?v=202612161758';
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -62,7 +62,7 @@ export function makeMap2D(ui) {
       const r0 = Math.floor((st.z - h * st.mpp / 2 + HALF) / (E / NT)), r1 = Math.floor((st.z + h * st.mpp / 2 + HALF) / (E / NT));
       for (let r = Math.max(0, r0); r <= Math.min(NT - 1, r1); r++) for (let c = Math.max(0, c0); c <= Math.min(NT - 1, c1); c++) {
         const k = c + '_' + r; if (loaded.has(k)) continue; loaded.add(k);
-        const im = new Image(); im.draggable = false; im.alt = ''; im.style.left = c * BASE / NT + 'px'; im.style.top = r * BASE / NT + 'px'; im.style.width = im.style.height = BASE / NT + 0.5 + 'px';
+        const im = new Image(); im.draggable = false; im.alt = ''; im.style.left = c * BASE / NT + 'px'; im.style.top = r * BASE / NT + 'px'; im.style.width = im.style.height = BASE / NT + 'px';      // exact size: a tile drawn even half a pixel larger is stretched out of line with the next (Kevin: "odd stitching"); the picture under them fills any hairline
         im.onload = () => im.classList.add('in'); im.onerror = () => { im.remove(); loaded.delete(k); };
         im.src = `img/flat/t_${k}.webp${V}`; tiles.append(im);
       }
@@ -73,7 +73,7 @@ export function makeMap2D(ui) {
     pinLayer.style.setProperty('--r', Math.max(12, 16.6 / st.mpp).toFixed(1) + 'px');
     for (const p of ui.places) {
       const sx = (p.x - st.x) / st.mpp + w / 2, sy = (p.z - st.z) / st.mpp + h / 2;
-      const on = !p.only3d && !p.no2d && !ui.tourOn && sx > -30 && sx < w + 30 && sy > -30 && sy < h + 30 && (p.cat === 'campsite' || ui.showsAt(p, st.mpp) || (p.tag && p.pri >= 5 && st.mpp < 3));   // a named program area or building keeps its dot out to the whole-camp view
+      const on = !p.only3d && !p.no2d && !ui.tourOn && (!p.parent || ui.near(p, st.mpp)) && sx > -30 && sx < w + 30 && sy > -30 && sy < h + 30 && (p.cat === 'campsite' || ui.showsAt(p, st.mpp) || (p.tag && p.pri >= 5 && st.mpp < 3));   // a named program area or building keeps its dot out to the whole-camp view
       p.el.classList.toggle('hidden', !on);
       if (on) {
         p.sx = sx; p.sy = sy; let dx = sx, dy = sy;
@@ -92,6 +92,7 @@ export function makeMap2D(ui) {
     }
     const free = ui.places.filter((p) => !p.tagEl && p.cat !== 'campsite' && !p.el.classList.contains('hidden'));       // the few places the drawing does not name get a label here
     if (free.length) ui.layoutLabels(free);
+    for (const p of free) if (!ui.near(p, st.mpp, 0.9)) p.el.classList.add('nolabel');     // their names only close in, or with the place they belong to open (Kevin: labels "showing at a far away zoom")
   }
   const draw = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
 
@@ -151,6 +152,10 @@ export function makeMap2D(ui) {
   // ---------- what is drawn over the map: the campsite whose card is open, the trail picked, the tour's "you are here" ----------
   const shape = (tag, cls) => { const e = document.createElementNS(SVG, tag); e.setAttribute('class', cls); e.style.display = 'none'; svg.append(e); return e; };
   const siteLine = shape('polygon', 'site'), routeLine = shape('polyline', 'route'), dot = shape('circle', 'here');
+  // a road or trail's highlight: its own ink cut from the drawing (img/flat/routes, made by _work/build_route_marks.py), so it
+  // has the drawn shape and width; the plain line is only for a route with no cut-out
+  const mark = new Image(); mark.className = 'mark'; mark.alt = ''; mark.draggable = false; mark.hidden = true; world.insertBefore(mark, svg);
+  let marksP = null; const marks = () => (marksP ||= fetch('data/route_marks.json' + V).then((r) => r.json()).catch(() => ({})));
   const view = {
     kind: '2d', state: st, render: draw,
     show(on, { lift = false } = {}) { shown = on; host.classList.toggle('lift', !!lift); host.classList.toggle('on', on); if (on) { render(); requestAnimationFrame(render); } },
@@ -164,11 +169,17 @@ export function makeMap2D(ui) {
     },
     home() { animateTo({ x: 0, z: 40, mpp: homeMpp() }); },
     flyTo(x, z, mpp, ms) { animateTo({ x, z, mpp }, ms); },
-    outline(id) { const P = id && ui.campsites.sites[id] && ui.campsites.sites[id].poly; siteLine.style.display = P ? '' : 'none'; if (P) siteLine.setAttribute('points', P.map((q) => q.join(',')).join(' ')); },
-    showRoute(r) { routeLine.style.display = r ? '' : 'none'; if (r) routeLine.setAttribute('points', r.line.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')); },
+    outline(id) { const P = ui.areaOf(id); siteLine.style.display = P ? '' : 'none'; if (P) siteLine.setAttribute('points', P.map((q) => q.join(',')).join(' ')); },
+    async showRoute(r) {
+      routeLine.style.display = 'none'; mark.hidden = true; if (!r) return;
+      const b = (await marks())[r.id]; if (ui.selRoute !== r) return;
+      if (!b) { routeLine.style.display = ''; routeLine.setAttribute('points', r.line.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')); return; }
+      const k = BASE / E; Object.assign(mark.style, { left: (b[0] + HALF) * k + 'px', top: (b[1] + HALF) * k + 'px', width: (b[2] - b[0]) * k + 'px', height: (b[3] - b[1]) * k + 'px' });
+      mark.src = `img/flat/routes/${r.id}.webp${V}`; mark.hidden = false;
+    },
     here(xz) { view.hereAt = xz; dot.style.display = xz ? '' : 'none'; if (xz) { dot.setAttribute('cx', xz[0]); dot.setAttribute('cy', xz[1]); dot.setAttribute('r', 9 * st.mpp); } },
   };
-  ui.on('select', (p) => view.outline(p && p.cat === 'campsite' ? p.id : null));
+  ui.on('select', (p) => { view.outline(p ? p.id : null); draw(); });     // (draw: the small places that belong to it show)
   ui.on('route', (r) => view.showRoute(r));
   ui.on('mode', draw);
   base.addEventListener('load', draw);

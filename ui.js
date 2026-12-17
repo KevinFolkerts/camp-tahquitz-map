@@ -5,9 +5,9 @@
 // A view: { kind: '2d' | '3d', focus(place), fitRoute(route), home(), getFlat() -> { x, z, mpp }, setFlat({ x, z, mpp }),
 //           show(on), outline(siteId | null), showRoute(route | null) }  and, in 3D only: walkTo(place), walkRoute(route),
 //           ride(name), setWhen(key), elevFt(x, z), nowSource().
-import { loadForecast, skyWords } from './wx.js?v=202612161428';
+import { loadForecast, skyWords } from './wx.js?v=202612161758';
 
-const V = '?v=202612161428';
+const V = '?v=202612161758';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const link = (href, text, cls) => { const a = mk('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -49,7 +49,13 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
   for (const p of placesDoc.places) ui.addPlace(p);
   ui.measurePins = () => { for (const p of ui.places) { const w = p.el.querySelector('.txt').offsetWidth; if (w) p.w = w; } };
   // which places show at a zoom (mpp: metres to a screen pixel): the more important the place, the farther out it shows
-  ui.showsAt = (p, mpp) => p === ui.selected || p.pri >= 8 || (p.pri >= 7 ? mpp < 2.0 : p.pri >= 5 ? mpp < 2.6 : mpp < 1.3);
+  // a small place that belongs to a bigger one (places.json parent: the Shower House to the Family Cabins, the Lake House to
+  // the lake, the apartment to K Lodge) shows only close in, or while that place, or itself, is open
+  ui.near = (p, mpp, at = 0.75) => p === ui.selected || (!!ui.selected && (p.parent === ui.selected.id || ui.selected.parent === p.parent && !!p.parent)) || mpp < at;
+  ui.showsAt = (p, mpp) => (p.parent ? ui.near(p, mpp) : p === ui.selected || p.pri >= 8 || (p.pri >= 7 ? mpp < 2.0 : p.pri >= 5 ? mpp < 2.6 : mpp < 1.3));
+  // the outline a place's card lights up: a campsite's area, or an area outlined in the master file (data/areas.json)
+  ui.areas = {}; fetch('data/areas.json' + V).then((r) => r.json()).then((d) => { ui.areas = d; if (ui.selected) emit('select', ui.selected); }).catch(() => {});
+  ui.areaOf = (id) => (id && ((ui.campsites.sites[id] && ui.campsites.sites[id].poly) || ui.areas[id])) || null;
   // the pins in view (each with p.sx, p.sy on screen), most important first: a label that would cover another, or a dot, gives way
   ui.layoutLabels = (vis, mpp = 0) => {
     const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], labels = [];
@@ -86,6 +92,7 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
     $('card-stats').hidden = true;
     photoAt = 0; showPhoto(p);
     const a = $('card-main'); a.hidden = !p.action; if (p.action) { a.href = p.action.url; a.textContent = p.action.label; }
+    const m = $('card-more'); if (m) { m.hidden = !p.more; if (p.more) { m.href = p.more.url; m.textContent = p.more.label; } }      // a second, lighter link (the ranges: rental sessions)
     $('card-walk').textContent = p.id === 'ranger-truck' ? 'Ride along' : 'Walk here'; $('card-walk').hidden = ui.no3d;
     showBadges(p);
   }
@@ -123,7 +130,7 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
     if (!r) { $('card').hidden = true; setHash(''); return; }
     $('card').style.setProperty('--c', '#c2410c');
     $('card-cat').textContent = r.kind === 'trail' ? 'Trail' : 'Road'; $('card-name').textContent = r.name;
-    for (const id of ['card-status', 'card-facts', 'card-desc', 'card-photos', 'card-main', 'card-badges']) $(id).hidden = true;
+    for (const id of ['card-status', 'card-facts', 'card-desc', 'card-photos', 'card-main', 'card-more', 'card-badges']) if ($(id)) $(id).hidden = true;
     $('card-stats').hidden = false; $('card-stats').textContent = ui.routeStats(r);
     $('card-walk').textContent = 'Walk it'; $('card-walk').hidden = ui.no3d;
     $('card').hidden = false; setHash(r.id);
