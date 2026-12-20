@@ -5,9 +5,9 @@
 // A view: { kind: '2d' | '3d', focus(place), fitRoute(route), home(), getFlat() -> { x, z, mpp }, setFlat({ x, z, mpp }),
 //           show(on), outline(siteId | null), showRoute(route | null) }  and, in 3D only: walkTo(place), walkRoute(route),
 //           ride(name), setWhen(key), elevFt(x, z), nowSource().
-import { loadForecast, skyWords } from './wx.js?v=202612171100';
+import { loadForecast, skyWords } from './wx.js?v=202612191700';
 
-const V = '?v=202612171100';
+const V = '?v=202612191700';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const link = (href, text, cls) => { const a = mk('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -74,8 +74,21 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
   const setHash = (id) => history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
   ui.elevOf = (p) => (ui.view3d ? ui.view3d.elevFt(p.x, p.z) : ui.stats.elev[p.id]);
   let photoAt = 0;
+  // Winter at camp (Kevin, 2026-12-19): December 1 to March 31 by the camp's calendar, or the 3D map set to Winter. Then a card
+  // with a snow photo (p.winter) shows it first, still three photos in all.
+  const campMonth = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'numeric' });
+  ui.isWinter = () => {
+    const s = ui.view3d && ui.view3d.nowSource ? ui.view3d.nowSource() : null;
+    if (s && s.season && s.season !== 'auto') return s.season === 'winter';
+    const m = +campMonth.format(new Date(s ? s.ms : Date.now()));
+    return m === 12 || m <= 3;
+  };
+  const photosOf = (p) => {
+    const list = p.photos || (p.photo ? [p.photo] : []);
+    return p.winter && ui.isWinter() ? [p.winter, ...list.filter((f) => f !== p.winter)].slice(0, 3) : list;
+  };
   function showPhoto(p) {
-    const list = p.photos || (p.photo ? [p.photo] : []), box = $('card-photos');
+    const list = photosOf(p), box = $('card-photos');
     box.hidden = !list.length; if (!list.length) return;
     photoAt = ((photoAt % list.length) + list.length) % list.length;
     $('card-photo').src = list[photoAt] + V; $('card-photo').alt = p.title || p.name;
