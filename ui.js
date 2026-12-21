@@ -5,9 +5,9 @@
 // A view: { kind: '2d' | '3d', focus(place), fitRoute(route), home(), getFlat() -> { x, z, mpp }, setFlat({ x, z, mpp }),
 //           show(on), outline(siteId | null), showRoute(route | null) }  and, in 3D only: walkTo(place), walkRoute(route),
 //           ride(name), setWhen(key), elevFt(x, z), nowSource().
-import { loadForecast, skyWords } from './wx.js?v=202612191700';
+import { loadForecast, skyWords, skyIcon } from './wx.js?v=202612211300';
 
-const V = '?v=202612191700';
+const V = '?v=202612211300';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const link = (href, text, cls) => { const a = mk('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -236,12 +236,14 @@ export function makeUI({ meta, placesDoc, campsites, stats }) {
   // ---------- the one line of words ----------
   // "Right now at camp: 5:02 pm, light rain, 41°F". With the 3D map showing another time or season, it says which, and a
   // tap brings up the choices: now, morning, sunset, night, and the four seasons.
-  ui.nowSource = () => { const c = ui.fc && ui.fc.current; return { ms: Date.now(), live: true, sky: c ? skyWords(c.weather_code) : '', tempF: c ? c.temperature_2m : null }; };
+  ui.nowSource = () => { const c = ui.fc && ui.fc.current; return { ms: Date.now(), live: true, sky: c ? skyWords(c.weather_code) : '', tempF: c ? c.temperature_2m : null, code: c ? c.weather_code : null, night: c ? c.is_day === 0 : false }; };
   function showNow() {
     const s = (ui.view3d && ui.view3d.nowSource ? ui.view3d.nowSource() : ui.nowSource()), bits = [hhmm(s.ms)];
     if (s.sky) bits.push(s.sky); if (s.tempF != null) bits.push(`${Math.round(s.tempF)}°F`);
     $('now-text').textContent = ui.tourOn ? '' : s.live ? `Right now at camp: ${bits.join(', ')}` : `Showing ${s.what || 'another time'}: ${bits.join(', ')}`;
     $('now').classList.toggle('set', !s.live);
+    const ic = ui.tourOn ? '' : skyIcon(s.code, s.night), box = $('now-icon');           // the sky as a small picture before the words
+    if (box.dataset.k !== ic) { box.dataset.k = ic; box.innerHTML = ic; box.hidden = !ic; }
   }
   ui.showNow = showNow;
   const when = $('when');

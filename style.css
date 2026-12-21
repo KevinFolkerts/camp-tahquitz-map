@@ -68,6 +68,10 @@ body.loading-3d #mode-3d { background-image: linear-gradient(100deg, #fff 30%, #
 body.no-3d #mode, body.no-3d #play b { display: none; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 #now { flex: 0 1 auto; min-height: 40px; border: 0; border-radius: 10px; padding: 6px 14px; background: rgba(255,255,255,.94); box-shadow: 0 2px 6px rgba(0,0,0,.3); font-weight: 600; font-size: 14px; text-align: left; color: #1c1917; font-variant-numeric: tabular-nums; }
+#now { display: inline-flex; align-items: center; gap: 8px; }
+#now-icon { flex: none; display: flex; }
+#now-icon[hidden] { display: none; }
+#now-icon svg { width: 26px; height: 26px; display: block; }
 #now.set { background: #fde047; }
 #now.set::after { content: " · tap for now"; font-weight: 500; color: #57534e; }
 body.no-3d #now { cursor: default; }

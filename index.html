@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Camp Tahquitz Interactive Map</title>
 <meta name="description" content="The interactive map of Camp Tahquitz: every campsite, program area, building, and trail. Tap a place for what it is, what it offers, and how to book it.">
-<link rel="stylesheet" href="style.css?v=202612191700">
-<link rel="preload" as="image" href="img/flat/base.webp?v=202612191700">
+<link rel="stylesheet" href="style.css?v=202612211300">
+<link rel="preload" as="image" href="img/flat/base.webp?v=202612211300">
 </head>
 <body class="no-3d">
 <div id="app">
@@ -21,7 +21,7 @@
     <div id="mode" role="group" aria-label="Flat map or 3D map">
       <button id="mode-2d" aria-pressed="true">2D</button><button id="mode-3d" aria-pressed="false">3D</button>
     </div>
-    <button id="now" title="The time and weather at camp right now"><span id="now-text">Camp Tahquitz</span></button>
+    <button id="now" title="The time and weather at camp right now"><span id="now-icon" hidden></span><span id="now-text">Camp Tahquitz</span></button>
     <div id="when" hidden role="group" aria-label="Show camp at another time"></div>
   </header>
 
@@ -69,6 +69,6 @@
   <div id="loading" hidden></div>
   <div id="note" hidden></div>
 </div>
-<script type="module" src="boot2d.js?v=202612191711"></script>
+<script type="module" src="boot2d.js?v=202612211206"></script>
 </body>
 </html>
