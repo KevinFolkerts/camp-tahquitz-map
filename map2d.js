@@ -3,7 +3,7 @@
 // all a visitor needs on a slow connection or a device that cannot run 3D: drag to move, pinch or scroll to zoom, tap a
 // place for its card, tap a trail for its name and length. The picture is one small image first (2048 px); sharper tiles
 // (8 x 8 of 1024 px) are fetched for the part in view once the visitor zooms in.
-const V = '?v=202612211300';
+const V = '?v=202612211400';
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
 

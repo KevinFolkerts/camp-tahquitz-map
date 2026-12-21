@@ -13,10 +13,10 @@
 //   - on a phone the caption is a slim sheet, and the scene is framed in the part of the screen left clear above it
 // On the flat map (or a device with no 3D) the stops are words and a dot on the map, with no pictures (Kevin, 2026-12-16: the
 // stills from the 3D scene "shouldnt be there").
-import { fromCamp } from './env.js?v=202612211300';
-import { hhmm } from './ui.js?v=202612211300';
+import { fromCamp } from './env.js?v=202612211400';
+import { hhmm } from './ui.js?v=202612211400';
 
-const V = '?v=202612211300';
+const V = '?v=202612211400';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const TOUR_DAY = [2027, 7, 2];

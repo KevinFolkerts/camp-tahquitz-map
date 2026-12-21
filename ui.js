@@ -5,9 +5,9 @@
 // A view: { kind: '2d' | '3d', focus(place), fitRoute(route), home(), getFlat() -> { x, z, mpp }, setFlat({ x, z, mpp }),
 //           show(on), outline(siteId | null), showRoute(route | null) }  and, in 3D only: walkTo(place), walkRoute(route),
 //           ride(name), setWhen(key), elevFt(x, z), nowSource().
-import { loadForecast, skyWords, skyIcon } from './wx.js?v=202612211300';
+import { loadForecast, skyWords, skyIcon } from './wx.js?v=202612211400';
 
-const V = '?v=202612211300';
+const V = '?v=202612211400';
 const $ = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const link = (href, text, cls) => { const a = mk('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
