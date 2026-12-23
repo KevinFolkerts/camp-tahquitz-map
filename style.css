@@ -117,6 +117,15 @@ body.no-3d #now { cursor: default; }
 #zoom button + button { border-top: 1px solid #d6d3d1; }
 #help { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); background: rgba(0,0,0,.62); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; transition: opacity .6s; pointer-events: none; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
 #help.gone { opacity: 0; }
+/* who the weather comes from (Open-Meteo asks for this link wherever its weather shows) and, on the 3D map, who took the pictures of the
+   land round camp (farland.js; Copernicus asks for its line). At half strength: there to be found, not the first thing seen */
+#credit { position: absolute; left: 8px; bottom: 3px; z-index: 19; font-size: 10px; line-height: 1.2; white-space: nowrap; color: #1c1917; opacity: .55; pointer-events: none; }
+#credit a { color: inherit; text-decoration: none; pointer-events: auto; }
+#credit a:hover, #credit a:focus-visible { text-decoration: underline; }
+#credit:hover, #credit:focus-within { opacity: 1; }
+body.mode-3d #credit { color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 0 5px rgba(0,0,0,.6); }
+body:not(.mode-3d) #credit-land, body.touring #credit { display: none; }
+@media (max-width: 480px) { body.mode-3d #credit { font-size: 9px; } }
 #loading { position: absolute; left: 12px; bottom: 20px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.94); border-radius: 999px; padding: 7px 14px 7px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 13px; font-weight: 600; color: #14532d; }
 #loading i { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #bbf7d0; border-top-color: #14532d; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
